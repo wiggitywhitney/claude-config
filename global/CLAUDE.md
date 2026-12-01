@@ -59,7 +59,7 @@ Whitney uses **Colima** instead of Docker Desktop (Datadog policy — Docker Des
 
 ## Asking Multiple Questions
 
-When you have multiple questions or decisions for the user, present them **one at a time**. Ask the first question, discuss it until resolved, then move to the next. Never dump a numbered list of 2+ questions in a single message. This applies to design decisions, clarifications, and any situation where the user's answer to one question might inform the next.
+When you have multiple questions or decisions for the user, present them **one at a time**. Ask the first question, discuss it until resolved, then move to the next. Never dump a numbered list of 2+ questions in a single message. This applies to design decisions, clarifications, and any situation where the user's answer to one question might inform the next. The exception is a batch of small, independent items that each have a recommendation: put those in one numbered table so she can answer them all at once.
 
 ## Presenting Options
 
@@ -107,7 +107,7 @@ The key principle: "pre-existing" and "unrelated to our changes" are not reasons
 
 ## GitHub Issues
 
-When creating a GitHub issue: draft the body, then use the Skill tool to invoke `/write-prompt` passing the draft as input — ask it to organize the unstructured content into a clear, polished version without adding, removing, or changing meaning. Use the polished result when calling `gh issue create`. Do NOT run `/code-review` on GitHub issues — it requires an open PR and is only for PRs.
+When creating a GitHub issue: draft the body, then use the Skill tool to invoke `/write-prompt` passing the draft as input — ask it to organize the unstructured content into a clear, polished version without adding, removing, or changing meaning. Use the polished result when calling `gh issue create`. This covers every issue body, every edited body, and every issue comment, including urgent ones and ones filed by a peer filer session. Invoke the Skill tool; applying its checklist by hand doesn't count. Do NOT run `/code-review` on GitHub issues — it requires an open PR and is only for PRs.
 
 Every GitHub issue body must end with a checklist item that updates the project's `PROGRESS.md` (style rules below) — **unless `PROGRESS.md` is gitignored in that repo**. If gitignored, the file is personal tracking invisible to collaborators; adding the checkbox to a team-visible issue is noise to teammates. Check `.gitignore` before including it.
 
