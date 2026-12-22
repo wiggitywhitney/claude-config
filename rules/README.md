@@ -82,6 +82,7 @@ Never both — a file carrying both loads twice. Never neither — a file with n
 | `datadog-mcp-gotchas.md` | `.mcp.json`, settings files | Official plugin install, OAuth vs key-based auth, `vals exec` incompatibility, `env` block bug |
 | `gog-cli-gotchas.md` | gog files, `gogcli-safety-hook.py` | `--help` false positive in the safety hook, `--values-json` flag, `docs find-replace` unreliability |
 | `eval-github-pat.md` | `evaluation/`, `.vals.yaml`, spiny-orb files | Fine-grained PAT setup, dry-run verification against a non-existent branch |
+| `gcp-cloud-scheduler-gotchas.md` | scheduler, cloud-scheduler, workflow-dispatch files | Plain-text header secrets visible to viewers, paused jobs billed, octet-stream default, zero retries, GitHub dispatch needs Actions: write |
 | `bats-bash-testing.md` | `.bats`, `tests/**/*.sh` | `assert_output` is not built in, `run` subshell semantics, mock bleed into bats internals |
 | `hooks-reference.md` | `.claude/`, `hooks/`, `.sh` | What every native git hook and Claude Code hook checks |
 | `branch-protection.md` | branch-protection files, `CLAUDE.md` | The docs-only exemption and its exact conditions |
