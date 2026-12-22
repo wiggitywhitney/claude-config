@@ -192,3 +192,15 @@ await fetch('https://micro.blog/micropub', {
 ```
 
 Both guards above are mandatory for every content replacement, including this one — see the two gotchas earlier in this file.
+
+## Micropub has no `undelete` — the request publishes a new, empty post
+
+Never send `action: "undelete"` to the Micropub endpoint. Micro.blog doesn't support it, and it doesn't return an error. On 2026-12-22 a JSON undelete request returned 202 with a new URL and published a new, empty post whose syndication list included every cross-posting target. That post then had to be deleted.
+
+To restore a deleted post, ask the user to do it in the web UI: Posts → "…" → View Trash. There is no API for it, and the trash keeps deleted posts for 60 days.
+
+Restoring changes the post's date and URL to the restore time, so the old link returns 404. Update anything that stores the old URL.
+
+## A 2xx from Micropub doesn't prove the requested action happened
+
+The undelete request above returned 202 while doing something else entirely. Don't report success from the status code alone. Check the returned URL: when you acted on an existing post and got a different URL back, open it and see what was published.
