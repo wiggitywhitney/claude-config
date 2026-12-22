@@ -1,5 +1,5 @@
 ---
-paths: ["**/*scheduler*", "**/*cloud-scheduler*", "**/*workflow-dispatch*", "**/*dispatch*.sh", "**/*.workflow.yaml", "**/*cloud-workflows*"]
+paths: ["**/*scheduler*", "**/*cloud-scheduler*", "**/*workflow-dispatch*", "**/*dispatch*.sh", "**/*.workflow.yaml", "**/workflow.yaml", "**/workflow.yml", "**/*cloud-workflows*"]
 ---
 
 # Cloud Scheduler and Cloud Workflows Gotchas
@@ -11,6 +11,7 @@ What bites when a Cloud Scheduler job needs to call an external API with a secre
 - **Custom headers are stored unprotected in the job spec.** No Secret Manager reference exists for `httpTarget.headers`. Anyone with `roles/viewer` can read an `Authorization: Bearer ...` value, and `gcloud scheduler jobs describe` prints it. `--oauth-*`/`--oidc-*` mint Google tokens only and override any `Authorization` header, so they can't carry a third-party token.
 - **Instead, have Scheduler start a Cloud Workflows execution** with `--oauth-service-account-email` (URI `https://workflowexecutions.googleapis.com/v1/projects/P/locations/L/workflows/W/executions`, `Content-Type: application/json`). The workflow reads the secret with `googleapis.secretmanager.v1.projects.secrets.versions.accessString` and calls the external API with `http.post`. Nothing secret is stored outside Secret Manager. Free tier: 5,000 internal + 2,000 external steps/month per billing account.
 - **Never pass a secret as a gcloud flag**: gcloud writes every command's flags to `~/.config/gcloud/logs`.
+- **Scheduler doesn't see failures inside the workflow.** Its attempt succeeds once the execution is created, so its status and retries cover only that request. Check `gcloud workflows executions list` or alert on failed executions, and handle retries inside the workflow.
 
 ## Cloud Workflows secret hygiene
 
@@ -26,7 +27,7 @@ What bites when a Cloud Scheduler job needs to call an external API with a secre
 - **Retries default to 0.** `--max-retry-attempts` is 0–5. `attemptDeadline` for HTTP targets defaults to 3m, range 15s–30m.
 - **`--location` defaults to the App Engine app's region** and can't be changed later. Pass it explicitly.
 - **Time zone defaults to UTC.** Use a tz name (`America/Chicago`) to follow DST.
-- **Enable the APIs first** (`cloudscheduler.googleapis.com`, `workflows.googleapis.com`), or gcloud prompts interactively and scripts hang or fail.
+- **Enable the APIs first** (`cloudscheduler.googleapis.com`, `workflows.googleapis.com`, `workflowexecutions.googleapis.com`, `secretmanager.googleapis.com`), or gcloud prompts interactively and scripts hang or fail.
 
 ## Secret Manager billing
 
@@ -35,6 +36,6 @@ What bites when a Cloud Scheduler job needs to call an external API with a secre
 ## Calling GitHub `workflow_dispatch`
 
 - Fine-grained PAT needs **Actions: write** (Contents: write is for `repository_dispatch`).
-- The endpoint returns **200 with `workflow_run_id`**, not 204.
+- **The success response depends on the API version.** With `X-GitHub-Api-Version: 2026-03-10` it is always 200 with `workflow_run_id`. With `2022-11-28` it is 204 with an empty body, unless the request body sets `return_run_details: true`, which returns 200 with the run details.
 - Dispatch runs start within seconds; `schedule` runs have been created hours late or dropped since Aug 2026.
-- To find a dispatched run's intended slot, read the run's `created_at` (`gh api repos/O/R/actions/runs/$GITHUB_RUN_ID --jq .created_at`, needs `actions: read`), not the step's clock, so a queued or re-run run keeps its slot.
+- To find a dispatched run's intended slot, read the run's `created_at` (`gh api repos/O/R/actions/runs/$GITHUB_RUN_ID --jq .created_at`, needs `actions: read`), not the step's clock, so a queued or re-run run keeps its slot. `created_at` is when the dispatch arrived, so a late or retried dispatch can fall outside its slot: fail on an unexpected hour, or pass the slot as a `workflow_dispatch` input. A single multi-time cron sends the same body every time, so passing the slot needs one job per slot.
